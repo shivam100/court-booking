@@ -78,7 +78,7 @@ Use `--dry-run` to open the browser, fill in all fields, and pause before submit
 
 ```bash
 python3 book_court.py \
-  --email thakurshivam100@gmail.com \
+  --email potato@gmail.com \
   --password "YourPassword" \
   --date 2026-05-17 \
   --start "12:00 PM" \
@@ -87,6 +87,59 @@ python3 book_court.py \
 ```
 
 Press **Enter** in the terminal to close the browser once you have reviewed the form.
+
+---
+
+## Scheduling with Cron (auto-book every day)
+
+You can schedule the script to run automatically at 12:01 AM every night using a cron job. It books the court **7 days in advance** — the maximum Avalon allows.
+
+### Step 1 — Edit `run_booking.sh`
+
+Open `run_booking.sh` and set your preferred time slot:
+
+```bash
+START="12:00 PM"
+END="1:00 PM"
+```
+
+### Step 2 — Add the cron job
+
+```bash
+crontab -e
+```
+
+Add this line at the bottom:
+
+```
+1 0 * * * /home/shivam-thakur/court_booking/run_booking.sh
+```
+
+Save and verify:
+
+```bash
+crontab -l
+```
+
+### Step 3 — Check the logs
+
+```bash
+cat /home/shivam-thakur/court_booking/booking.log
+```
+
+### How it works
+
+Every night at 12:01 AM the script books the court 7 days from today:
+
+| Cron runs on | Books slot for |
+|---|---|
+| May 15 at 12:01 AM | May 22 |
+| May 16 at 12:01 AM | May 23 |
+| May 17 at 12:01 AM | May 24 |
+
+To change the lookahead, edit `+7 days` in `run_booking.sh`.
+
+> **Note:** Your laptop must be **on and not suspended** at 12:01 AM for cron to fire. If your machine is usually asleep at midnight, change the cron time to when it's reliably awake, e.g. `0 8 * * *` for 8:00 AM.
 
 ---
 
@@ -100,6 +153,19 @@ Press **Enter** in the terminal to close the browser once you have reviewed the 
 
 ---
 
+## Project structure
+
+```
+court_booking/
+├── book_court.py      # Main booking script
+├── run_booking.sh     # Wrapper script for cron (edit time slot here)
+├── booking.log        # Auto-created log of all cron runs
+├── requirements.txt   # Python dependencies
+└── README.md
+```
+
+---
+
 ## Troubleshooting
 
 **Chrome version mismatch** — `webdriver-manager` handles this automatically. If you see a driver error, run:
@@ -110,3 +176,5 @@ python3 -m pip install --upgrade webdriver-manager --break-system-packages
 **Slot already taken** — The right panel on the booking form shows available time slots for the selected date. Pick a time from that list.
 
 **Login fails** — Double-check your email and password. The script prints which fields it found, which helps diagnose issues.
+
+**Cron job not running** — Make sure the script is executable (`chmod +x run_booking.sh`) and your machine is not asleep at the scheduled time.
